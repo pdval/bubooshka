@@ -1,0 +1,52 @@
+package ru.pdval.bubooshka.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import ru.pdval.bubooshka.dto.ExpenseDto;
+import ru.pdval.bubooshka.dto.ExpenseFilter;
+import ru.pdval.bubooshka.entity.Expense;
+import ru.pdval.bubooshka.exception.NotFoundException;
+import ru.pdval.bubooshka.mapper.ExpenseMapper;
+import ru.pdval.bubooshka.repository.ExpenseRepository;
+import ru.pdval.bubooshka.repository.ExpenseSpecifications;
+
+@Service
+@Validated
+@RequiredArgsConstructor
+public class ExpenseService {
+
+    private final ExpenseRepository repository;
+    private final ExpenseMapper mapper;
+
+    @Transactional(readOnly = true)
+    public Page<ExpenseDto> findAll(ExpenseFilter filter, Pageable pageable) {
+        return repository.findAll(ExpenseSpecifications.byFilter(filter), pageable).map(mapper::toDto);
+    }
+
+    @Transactional
+    public ExpenseDto save(@Valid ExpenseDto dto) {
+        Expense entity;
+        if (dto.id() == null) {
+            entity = mapper.toEntity(dto);
+        } else {
+            entity = repository.findById(dto.id())
+                    .orElseThrow(() -> new NotFoundException("Expense", dto.id()));
+            mapper.update(dto, entity);
+        }
+        return mapper.toDto(repository.save(entity));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new NotFoundException("Expense", id);
+        }
+        repository.deleteById(id);
+    }
+}
