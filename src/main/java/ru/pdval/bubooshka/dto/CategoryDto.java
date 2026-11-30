@@ -7,4 +7,8 @@ public record CategoryDto(
         Long id,
         Long parentId,
         @NotBlank @Size(max = 255) String name) {
+
+    public CategoryDto withId(Long newId) {
+        return new CategoryDto(newId, parentId, name);
+    }
 }
