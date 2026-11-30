@@ -1,0 +1,3 @@
+ALTER TABLE expense ADD COLUMN date DATE NOT NULL DEFAULT CURRENT_DATE;
+
+COMMENT ON COLUMN expense.date IS 'Expense date';

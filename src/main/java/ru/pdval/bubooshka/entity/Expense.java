@@ -1,6 +1,7 @@
 package ru.pdval.bubooshka.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,6 +24,9 @@ public class Expense {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "date", nullable = false)
+    private LocalDate date;
 
     @Column(name = "description", length = 1000)
     private String description;
