@@ -17,4 +17,8 @@ public record ExpenseDto(
         @NotNull Long productId,
         @NotNull @PositiveOrZero BigDecimal cost,
         @NotNull @Positive BigDecimal quantity) {
+
+    public ExpenseDto withId(Long newId) {
+        return new ExpenseDto(newId, date, description, categoryId, shopId, productId, cost, quantity);
+    }
 }
