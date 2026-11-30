@@ -1,0 +1,17 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bubooshka-back
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bubooshka}
+    username: ${DB_USER:bubooshka}
+    password: ${DB_PASSWORD:bubooshka}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
