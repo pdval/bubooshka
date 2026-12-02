@@ -20,6 +20,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ru.pdval.bubooshka.dto.ExpenseDto;
 import ru.pdval.bubooshka.dto.ExpenseFilter;
+import ru.pdval.bubooshka.dto.ExpenseTotalDto;
 import ru.pdval.bubooshka.service.ExpenseService;
 
 @RestController
@@ -39,6 +40,16 @@ public class ExpenseController {
             Pageable pageable) {
         ExpenseFilter filter = new ExpenseFilter(dateFrom, dateTo, categoryId, shopId, productId);
         return new PagedModel<>(service.findAll(filter, pageable));
+    }
+
+    @GetMapping("/total")
+    public ExpenseTotalDto total(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Long shopId,
+            @RequestParam(required = false) Long productId) {
+        return service.total(new ExpenseFilter(dateFrom, dateTo, categoryId, shopId, productId));
     }
 
     @PostMapping
