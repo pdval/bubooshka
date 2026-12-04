@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 
 import { Layout } from './components/Layout';
+import { CategoriesPage } from './pages/CategoriesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ShopsPage } from './pages/ShopsPage';
@@ -12,7 +13,7 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="expenses" element={<PlaceholderPage title="Расходы" />} />
         <Route path="products" element={<PlaceholderPage title="Товары" />} />
-        <Route path="categories" element={<PlaceholderPage title="Категории" />} />
+        <Route path="categories" element={<CategoriesPage />} />
         <Route path="shops" element={<ShopsPage />} />
         <Route path="*" element={<PlaceholderPage title="Страница не найдена" />} />
       </Route>
