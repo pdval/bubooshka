@@ -167,6 +167,12 @@ export function ExpensesPage() {
   const shopNames = useMemo(() => new Map(shops.map((shop) => [shop.id, shop.name])), [shops]);
   const productNames = useMemo(() => new Map(products.map((product) => [product.id, product.name])), [products]);
 
+  // Начальные значения формы меняются только при открытии нового окна, иначе введённые данные сбросятся
+  const formInitial = useMemo(
+    () => (modal.kind === 'edit' ? toFormValues(modal.expense) : emptyForm()),
+    [modal],
+  );
+
   function categoryLabel(expense: Expense): string {
     return categoryPaths.get(expense.categoryId) ?? `#${expense.categoryId}`;
   }
@@ -443,15 +449,14 @@ export function ExpensesPage() {
       <ExpenseFormModal
         opened={modal.kind === 'add' || modal.kind === 'edit'}
         title={modal.kind === 'edit' ? 'Редактирование расхода' : 'Новый расход'}
-        initial={useMemo(
-          () => (modal.kind === 'edit' ? toFormValues(modal.expense) : emptyForm()),
-          // eslint-disable-next-line react-hooks/exhaustive-deps
-          [modal.kind === 'edit' ? modal.expense : modal.kind === 'add'],
-        )}
+        initial={formInitial}
         categories={categories}
         shops={shops}
         products={products}
         onSubmit={handleSave}
+        onCategoryCreated={(created) => setCategories((current) => [...current, created])}
+        onShopCreated={(created) => setShops((current) => [...current, created])}
+        onProductCreated={(created) => setProducts((current) => [...current, created])}
         onClose={() => setModal(NO_MODAL)}
       />
       <ExpenseDeleteModal

@@ -13,6 +13,7 @@ interface NamedPage {
 }
 
 const LOAD_PAGE_SIZE = 500;
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
 async function fetchAllNamed(path: string, signal?: AbortSignal): Promise<NamedItem[]> {
   const result: NamedItem[] = [];
@@ -29,6 +30,15 @@ async function fetchAllNamed(path: string, signal?: AbortSignal): Promise<NamedI
   return result;
 }
 
+async function createNamed(path: string, name: string): Promise<NamedItem> {
+  const response = await request(path, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ name }),
+  });
+  return (await response.json()) as NamedItem;
+}
+
 /** Все магазины: нужны для названий в таблице расходов и для выбора в форме. */
 export function fetchAllShops(signal?: AbortSignal): Promise<NamedItem[]> {
   return fetchAllNamed('/shops', signal);
@@ -37,4 +47,14 @@ export function fetchAllShops(signal?: AbortSignal): Promise<NamedItem[]> {
 /** Все товары: нужны для названий в таблице расходов и для выбора в форме. */
 export function fetchAllProducts(signal?: AbortSignal): Promise<NamedItem[]> {
   return fetchAllNamed('/products', signal);
+}
+
+/** Создать магазин (POST /shops) из формы расхода. */
+export function createShopItem(name: string): Promise<NamedItem> {
+  return createNamed('/shops', name);
+}
+
+/** Создать товар (POST /products) из формы расхода. */
+export function createProductItem(name: string): Promise<NamedItem> {
+  return createNamed('/products', name);
 }
