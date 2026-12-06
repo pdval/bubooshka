@@ -10,7 +10,6 @@ import {
   Table,
   Text,
   Title,
-  Tooltip,
   UnstyledButton,
 } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,6 +28,7 @@ import { errorMessage } from '../api/http';
 import { fetchAllProducts, fetchAllShops, type NamedItem } from '../api/refs';
 import { ExpenseDeleteModal } from '../components/ExpenseDeleteModal';
 import { ExpenseFormModal, type ExpenseFormValues } from '../components/ExpenseFormModal';
+import { ScanReceiptModal, type ScanSaved } from '../components/ScanReceiptModal';
 import { buildPaths } from '../utils/categoryTree';
 import { monthPeriod, type Period, todayPeriod, toIsoDate, weekPeriod } from '../utils/periods';
 
@@ -54,6 +54,7 @@ function periodFor(key: PeriodKey, now: Date): Period {
 type ModalState =
   | { kind: 'none' }
   | { kind: 'add' }
+  | { kind: 'scan' }
   | { kind: 'edit'; expense: Expense }
   | { kind: 'delete'; expenses: Expense[] };
 
@@ -96,7 +97,7 @@ function toFormValues(expense: Expense): ExpenseFormValues {
   };
 }
 
-/** Страница «Расходы»: период, сумма, таблица с выбором строк, сортировкой, пейджингом, добавлением, правкой и удалением. */
+/** Страница «Расходы»: период, сумма, таблица с выбором строк, сортировкой, пейджингом, добавлением, сканированием чека, правкой и удалением. */
 export function ExpensesPage() {
   const [periodKey, setPeriodKey] = useState<PeriodKey>('today');
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -114,6 +115,7 @@ export function ExpensesPage() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [modal, setModal] = useState<ModalState>(NO_MODAL);
   const [failures, setFailures] = useState<string[]>([]);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
 
   // Справочники для названий и выбора в форме
   useEffect(() => {
@@ -255,6 +257,7 @@ export function ExpensesPage() {
     setSelected(new Set());
     setPage(0);
     setFailures([]);
+    setScanNotice(null);
     setPeriodKey(value as PeriodKey);
   }
 
@@ -276,6 +279,19 @@ export function ExpensesPage() {
       await updateExpense(modal.expense.id, input);
     }
     setModal(NO_MODAL);
+    setSelected(new Set());
+    setFailures([]);
+    reload();
+  }
+
+  function handleScanSaved(result: ScanSaved) {
+    const period = periodFor(periodKey, new Date());
+    const inPeriod = result.date >= period.dateFrom && result.date <= period.dateTo;
+    setScanNotice(
+      inPeriod
+        ? `Добавлено расходов из чека: ${result.count}.`
+        : `Добавлено расходов из чека: ${result.count}. Дата чека ${formatDate(result.date)} вне выбранного периода, поэтому в таблице их нет: переключите период.`,
+    );
     setSelected(new Set());
     setFailures([]);
     reload();
@@ -308,6 +324,7 @@ export function ExpensesPage() {
 
   const canEdit = selectedExpenses.length === 1;
   const canDelete = selectedExpenses.length >= 1;
+  const refsNotReady = categories.length === 0 && refsError === null;
 
   return (
     <>
@@ -326,16 +343,12 @@ export function ExpensesPage() {
       </Group>
 
       <Group mb="md">
-        <Button onClick={() => setModal({ kind: 'add' })} disabled={categories.length === 0 && refsError === null}>
+        <Button onClick={() => setModal({ kind: 'add' })} disabled={refsNotReady}>
           Добавить
         </Button>
-        <Tooltip label="Скоро">
-          <span>
-            <Button variant="default" disabled>
-              Сканировать
-            </Button>
-          </span>
-        </Tooltip>
+        <Button variant="default" onClick={() => setModal({ kind: 'scan' })} disabled={refsNotReady}>
+          Сканировать
+        </Button>
         <Button
           variant="default"
           disabled={!canEdit}
@@ -352,6 +365,12 @@ export function ExpensesPage() {
           Удалить
         </Button>
       </Group>
+
+      {scanNotice && (
+        <Alert color="blue" title="Чек добавлен" mb="md" withCloseButton onClose={() => setScanNotice(null)}>
+          {scanNotice}
+        </Alert>
+      )}
 
       {failures.length > 0 && (
         <Alert color="red" title="Не удалось удалить" mb="md" withCloseButton onClose={() => setFailures([])}>
@@ -454,6 +473,17 @@ export function ExpensesPage() {
         shops={shops}
         products={products}
         onSubmit={handleSave}
+        onCategoryCreated={(created) => setCategories((current) => [...current, created])}
+        onShopCreated={(created) => setShops((current) => [...current, created])}
+        onProductCreated={(created) => setProducts((current) => [...current, created])}
+        onClose={() => setModal(NO_MODAL)}
+      />
+      <ScanReceiptModal
+        opened={modal.kind === 'scan'}
+        categories={categories}
+        shops={shops}
+        products={products}
+        onSaved={handleScanSaved}
         onCategoryCreated={(created) => setCategories((current) => [...current, created])}
         onShopCreated={(created) => setShops((current) => [...current, created])}
         onProductCreated={(created) => setProducts((current) => [...current, created])}

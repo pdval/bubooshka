@@ -1,4 +1,4 @@
-import { type ComboboxItem, type OptionsFilter, Select } from '@mantine/core';
+import { type ComboboxItem, type MantineSize, type OptionsFilter, Select } from '@mantine/core';
 import { useMemo, useState } from 'react';
 
 const CREATE_VALUE = '$create';
@@ -15,6 +15,9 @@ interface CreatableSelectProps {
   onCreate: (name: string) => void;
   error?: string | null;
   clearable?: boolean;
+  /** Подпись для скринридеров, если видимый label пустой (например, в ячейках таблицы). */
+  ariaLabel?: string;
+  size?: MantineSize;
 }
 
 /** Список с поиском по префиксу и пунктом «+ Создать «…»», если введённого названия нет в списке. */
@@ -28,6 +31,8 @@ export function CreatableSelect({
   onCreate,
   error,
   clearable,
+  ariaLabel,
+  size,
 }: CreatableSelectProps) {
   const [search, setSearch] = useState('');
   const query = search.trim();
@@ -50,6 +55,8 @@ export function CreatableSelect({
   return (
     <Select
       label={label}
+      aria-label={ariaLabel}
+      size={size}
       placeholder={placeholder}
       data={data}
       value={value}
