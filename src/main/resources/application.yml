@@ -15,3 +15,8 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+receipts:
+  proverkacheka:
+    token: ${RECEIPTS_PROVERKACHEKA_TOKEN:}
+    base-url: https://proverkacheka.com
