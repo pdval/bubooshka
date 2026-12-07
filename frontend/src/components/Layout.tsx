@@ -8,6 +8,7 @@ export const MENU_ITEMS = [
   { label: 'Товары', to: '/products' },
   { label: 'Категории', to: '/categories' },
   { label: 'Магазины', to: '/shops' },
+  { label: 'Диаграммы', to: '/diagrams' },
 ];
 
 /** Общий каркас всех страниц: верхнее меню + область содержимого. */
