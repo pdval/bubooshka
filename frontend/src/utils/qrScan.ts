@@ -1,11 +1,12 @@
 import jsQR from 'jsqr';
+import { readBarcodes } from 'zxing-wasm/reader';
 
 export const ACCEPT_ATTRIBUTE = 'image/jpeg,image/png';
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png'];
-// Фото сначала сжимается до этих размеров по большей стороне: на мелких копиях QR часто читается надёжнее
-const SCAN_SIDES = [1600, 1000, 600];
+// Фото пробуется на нескольких размерах по большей стороне: QR чека плотный, и результат зависит от масштаба
+const SCAN_SIDES = [2400, 1600, 1000, 600];
 const REQUIRED_KEYS = ['t', 's', 'fn', 'i', 'fp'];
 
 /** Возвращает текст ошибки, если файл не подходит для сканирования. */
@@ -23,6 +24,31 @@ export function validateImageFile(file: File): string | null {
 export function isReceiptQr(text: string): boolean {
   const keys = new Set(text.split('&').map((part) => part.split('=')[0].trim()));
   return REQUIRED_KEYS.every((key) => keys.has(key));
+}
+
+/** Основной декодер: ZXing-C++ (WebAssembly). Читает плотные и наклонные коды заметно лучше jsQR. */
+async function decodeWithZxing(image: ImageData): Promise<string | null> {
+  try {
+    const results = await readBarcodes(image, {
+      tryHarder: true,
+      formats: ['QRCode'],
+      maxNumberOfSymbols: 3,
+    });
+    const texts = results.map((result) => result.text.trim()).filter((text) => text !== '');
+    return texts.find(isReceiptQr) ?? texts[0] ?? null;
+  } catch {
+    // Например, не удалось загрузить .wasm: тогда остаётся запасной декодер
+    return null;
+  }
+}
+
+/** Запасной декодер: jsQR (чистый JavaScript, работает без загрузки .wasm). */
+function decodeWithJsQr(image: ImageData): string | null {
+  const result = jsQR(image.data, image.width, image.height, { inversionAttempts: 'attemptBoth' });
+  if (result !== null && result.data.trim() !== '') {
+    return result.data.trim();
+  }
+  return null;
 }
 
 /** Ищет QR-код на изображении в браузере; возвращает его текст или null, если код не найден. */
@@ -52,9 +78,9 @@ export async function decodeQr(file: File): Promise<string | null> {
       }
       context.drawImage(bitmap, 0, 0, width, height);
       const image = context.getImageData(0, 0, width, height);
-      const result = jsQR(image.data, width, height, { inversionAttempts: 'attemptBoth' });
-      if (result !== null && result.data.trim() !== '') {
-        return result.data.trim();
+      const text = (await decodeWithZxing(image)) ?? decodeWithJsQr(image);
+      if (text !== null) {
+        return text;
       }
     }
     return null;
