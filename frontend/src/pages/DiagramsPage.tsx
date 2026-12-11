@@ -1,17 +1,15 @@
 import { BarChart } from '@mantine/charts';
-import { Alert, Group, Loader, SegmentedControl, Text, Title } from '@mantine/core';
+import { Alert, Group, Loader, Text, Title } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 
 import { type Expense, fetchExpenses } from '../api/expenses';
 import { errorMessage } from '../api/http';
-import { monthPeriod, type Period, toIsoDate, weekPeriod } from '../utils/periods';
+import { PeriodSwitch } from '../components/PeriodSwitch';
+import { type Period, type PeriodKey, periodFor, toIsoDate } from '../utils/periods';
 
-type DiagramPeriodKey = 'week' | 'month';
+type DiagramPeriodKey = Exclude<PeriodKey, 'today'>;
 
-const PERIOD_OPTIONS = [
-  { value: 'week', label: 'За неделю' },
-  { value: 'month', label: 'За месяц' },
-];
+const DIAGRAM_PERIODS: readonly DiagramPeriodKey[] = ['week', 'month'];
 
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });
 const weekdayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' });
@@ -51,7 +49,7 @@ export function DiagramsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const period = useMemo(() => (periodKey === 'week' ? weekPeriod(new Date()) : monthPeriod(new Date())), [periodKey]);
+  const period = useMemo(() => periodFor(periodKey, new Date()), [periodKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,10 +81,10 @@ export function DiagramsPage() {
       </Title>
 
       <Group justify="space-between" mb="md">
-        <SegmentedControl
+        <PeriodSwitch
           value={periodKey}
-          onChange={(value) => setPeriodKey(value as DiagramPeriodKey)}
-          data={PERIOD_OPTIONS}
+          onChange={(key) => setPeriodKey(key as DiagramPeriodKey)}
+          keys={DIAGRAM_PERIODS}
         />
         <Group gap="xs">
           {loading && <Loader size="xs" />}

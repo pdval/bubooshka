@@ -6,6 +6,8 @@ export interface Period {
   dateTo: string;
 }
 
+export type PeriodKey = 'today' | 'week' | 'month';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function toIsoDate(date: Date): string {
@@ -34,4 +36,12 @@ export function monthPeriod(now: Date): Period {
   const first = new Date(now.getFullYear(), now.getMonth(), 1);
   const last = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return period(first, last);
+}
+
+/** Границы периода по его ключу: сегодня, неделя или месяц. */
+export function periodFor(key: PeriodKey, now: Date): Period {
+  if (key === 'today') {
+    return todayPeriod(now);
+  }
+  return key === 'week' ? weekPeriod(now) : monthPeriod(now);
 }
