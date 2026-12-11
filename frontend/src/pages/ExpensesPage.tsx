@@ -6,7 +6,6 @@ import {
   List,
   Loader,
   Pagination,
-  SegmentedControl,
   Table,
   Text,
   Title,
@@ -28,28 +27,15 @@ import { errorMessage } from '../api/http';
 import { fetchAllProducts, fetchAllShops, type NamedItem } from '../api/refs';
 import { ExpenseDeleteModal } from '../components/ExpenseDeleteModal';
 import { ExpenseFormModal, type ExpenseFormValues } from '../components/ExpenseFormModal';
+import { PeriodSwitch } from '../components/PeriodSwitch';
 import { ScanReceiptModal, type ScanSaved } from '../components/ScanReceiptModal';
 import { buildPaths } from '../utils/categoryTree';
-import { monthPeriod, type Period, todayPeriod, toIsoDate, weekPeriod } from '../utils/periods';
+import { type PeriodKey, periodFor, toIsoDate } from '../utils/periods';
 
 const PAGE_SIZE = 20;
 
-type PeriodKey = 'today' | 'week' | 'month';
 type SortKey = 'date' | 'category' | 'shop' | 'product';
 type SortDirection = 'asc' | 'desc';
-
-const PERIOD_OPTIONS = [
-  { value: 'today', label: 'За сегодня' },
-  { value: 'week', label: 'За неделю' },
-  { value: 'month', label: 'За месяц' },
-];
-
-function periodFor(key: PeriodKey, now: Date): Period {
-  if (key === 'today') {
-    return todayPeriod(now);
-  }
-  return key === 'week' ? weekPeriod(now) : monthPeriod(now);
-}
 
 type ModalState =
   | { kind: 'none' }
@@ -253,12 +239,12 @@ export function ExpensesPage() {
     setPage(value - 1);
   }
 
-  function changePeriod(value: string) {
+  function changePeriod(value: PeriodKey) {
     setSelected(new Set());
     setPage(0);
     setFailures([]);
     setScanNotice(null);
-    setPeriodKey(value as PeriodKey);
+    setPeriodKey(value);
   }
 
   function toggleSort(key: SortKey) {
@@ -333,7 +319,7 @@ export function ExpensesPage() {
       </Title>
 
       <Group justify="space-between" mb="md">
-        <SegmentedControl value={periodKey} onChange={changePeriod} data={PERIOD_OPTIONS} />
+        <PeriodSwitch value={periodKey} onChange={changePeriod} />
         <Group gap="xs">
           <Text c="dimmed">Сумма за период:</Text>
           <Text fw={700} size="lg">
