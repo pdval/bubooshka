@@ -2,15 +2,15 @@ import { BarChart } from '@mantine/charts';
 import { Alert, Group, Loader, Text, Title } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 
+import { type Category, fetchAllCategories } from '../api/categories';
 import { type Expense, fetchExpenses } from '../api/expenses';
 import { errorMessage } from '../api/http';
+import { CategoryExpensesChart } from '../components/CategoryExpensesChart';
 import { PeriodSwitch } from '../components/PeriodSwitch';
 import { type Period, type PeriodKey, periodFor, toIsoDate } from '../utils/periods';
 
 type DiagramPeriodKey = Exclude<PeriodKey, 'today'>;
-
 const DIAGRAM_PERIODS: readonly DiagramPeriodKey[] = ['week', 'month'];
-
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' });
 const weekdayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' });
 
@@ -42,10 +42,11 @@ function sumByDay(expenses: Expense[], period: Period, key: DiagramPeriodKey): D
   return result;
 }
 
-/** Страница «Диаграммы»: столбчатая диаграмма расходов по дням за неделю или месяц. */
 export function DiagramsPage() {
   const [periodKey, setPeriodKey] = useState<DiagramPeriodKey>('week');
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,17 +54,28 @@ export function DiagramsPage() {
 
   useEffect(() => {
     const controller = new AbortController();
+    fetchAllCategories(controller.signal)
+      .then((loaded) => {
+        if (!controller.signal.aborted) setCategories(loaded);
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted) setCategoryError(errorMessage(caught));
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
     fetchExpenses(period.dateFrom, period.dateTo, controller.signal)
       .then((loaded) => {
+        if (controller.signal.aborted) return;
         setExpenses(loaded);
         setLoading(false);
       })
       .catch((caught: unknown) => {
-        if (caught instanceof DOMException && caught.name === 'AbortError') {
-          return;
-        }
+        if (controller.signal.aborted) return;
         setExpenses([]);
         setError(errorMessage(caught));
         setLoading(false);
@@ -83,7 +95,12 @@ export function DiagramsPage() {
       <Group justify="space-between" mb="md">
         <PeriodSwitch
           value={periodKey}
-          onChange={(key) => setPeriodKey(key as DiagramPeriodKey)}
+          onChange={(key) => {
+            if (key !== 'today' && key !== periodKey) {
+              setLoading(true);
+              setPeriodKey(key);
+            }
+          }}
           keys={DIAGRAM_PERIODS}
         />
         <Group gap="xs">
@@ -96,7 +113,7 @@ export function DiagramsPage() {
       </Group>
 
       {error && (
-        <Alert color="red" title="Не удалось загрузить данные для диаграммы" mb="md">
+        <Alert color="red" title="Не удалось загрузить данные для диаграмм" mb="md">
           {error}
         </Alert>
       )}
@@ -119,6 +136,18 @@ export function DiagramsPage() {
             xAxisProps={{ angle: -30, textAnchor: 'end', interval: 0, height: 70 }}
             yAxisProps={{ width: 90 }}
           />
+          {categoryError ? (
+            <Alert color="red" title="Не удалось загрузить категории для круговой диаграммы" mt="xl">
+              {categoryError}
+            </Alert>
+          ) : categories === null ? (
+            <Group mt="xl" gap="xs" role="status">
+              <Loader size="xs" />
+              <Text c="dimmed">Загружаем категории…</Text>
+            </Group>
+          ) : (
+            <CategoryExpensesChart expenses={expenses} categories={categories} />
+          )}
         </>
       )}
     </>
