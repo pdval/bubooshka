@@ -13,6 +13,7 @@ import {
 } from '../api/shops';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { ShopFormModal } from '../components/ShopFormModal';
+import { ROW_STYLE, rowDoubleClick } from '../utils/rowDoubleClick';
 
 const PAGE_SIZE = 20;
 
@@ -179,7 +180,12 @@ export function ShopsPage() {
         </Table.Thead>
         <Table.Tbody>
           {rows.map((shop) => (
-            <Table.Tr key={shop.id} bg={selected.has(shop.id) ? 'var(--mantine-color-blue-light)' : undefined}>
+            <Table.Tr
+              key={shop.id}
+              bg={selected.has(shop.id) ? 'var(--mantine-color-blue-light)' : undefined}
+              style={ROW_STYLE}
+              onDoubleClick={rowDoubleClick(() => setModal({ kind: 'edit', shop }))}
+            >
               <Table.Td>
                 <Checkbox
                   aria-label={`Выбрать ${shop.name}`}
