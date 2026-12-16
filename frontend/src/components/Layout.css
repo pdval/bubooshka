@@ -2,6 +2,11 @@
   text-decoration: none;
 }
 
+.logo-icon {
+  display: block;
+  border-radius: 50%;
+}
+
 .menu-link {
   display: flex;
   align-items: center;
