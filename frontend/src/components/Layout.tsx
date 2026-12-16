@@ -19,9 +19,12 @@ export function Layout() {
         <Container size="xl" h="100%">
           <Group h="100%" gap="xl" wrap="nowrap">
             <Link to="/" className="logo-link">
-              <Title order={3} c="blue">
-                Бубушка
-              </Title>
+              <Group gap="xs" wrap="nowrap">
+                <img src="/icon-192.png" alt="" width={36} height={36} className="logo-icon" />
+                <Title order={3} c="blue">
+                  Бубушка
+                </Title>
+              </Group>
             </Link>
             <Group h="100%" gap="lg" wrap="nowrap" role="navigation" aria-label="Главное меню">
               {MENU_ITEMS.map((item) => (
