@@ -31,6 +31,7 @@ import { PeriodSwitch } from '../components/PeriodSwitch';
 import { ScanReceiptModal, type ScanSaved } from '../components/ScanReceiptModal';
 import { buildPaths } from '../utils/categoryTree';
 import { type PeriodKey, periodFor, toIsoDate } from '../utils/periods';
+import { ROW_STYLE, rowDoubleClick } from '../utils/rowDoubleClick';
 
 const PAGE_SIZE = 20;
 
@@ -408,6 +409,8 @@ export function ExpensesPage() {
               <Table.Tr
                 key={expense.id}
                 bg={selected.has(expense.id) ? 'var(--mantine-color-blue-light)' : undefined}
+                style={ROW_STYLE}
+                onDoubleClick={rowDoubleClick(() => setModal({ kind: 'edit', expense }))}
               >
                 <Table.Td>
                   <Checkbox

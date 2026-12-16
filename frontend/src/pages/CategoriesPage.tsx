@@ -27,6 +27,7 @@ import type { SortDirection } from '../api/shops';
 import { CategoryDeleteModal } from '../components/CategoryDeleteModal';
 import { CategoryFormModal } from '../components/CategoryFormModal';
 import { buildTree, collectSubtreeIds, flattenVisible, type TreeRow } from '../utils/categoryTree';
+import { ROW_STYLE, rowDoubleClick } from '../utils/rowDoubleClick';
 
 // Размер страницы — количество коренных категорий (со всеми их потомками)
 const ROOTS_PER_PAGE = 20;
@@ -237,7 +238,12 @@ export function CategoriesPage() {
             const { category } = row;
             const isCollapsed = collapsed.has(category.id);
             return (
-              <Table.Tr key={category.id} bg={selected.has(category.id) ? 'var(--mantine-color-blue-light)' : undefined}>
+              <Table.Tr
+                key={category.id}
+                bg={selected.has(category.id) ? 'var(--mantine-color-blue-light)' : undefined}
+                style={ROW_STYLE}
+                onDoubleClick={rowDoubleClick(() => setModal({ kind: 'edit', category }))}
+              >
                 <Table.Td>
                   <Checkbox
                     aria-label={`Выбрать ${category.name}`}
