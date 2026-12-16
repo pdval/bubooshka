@@ -13,6 +13,7 @@ import {
 import type { SortDirection } from '../api/shops';
 import { ProductDeleteModal } from '../components/ProductDeleteModal';
 import { ProductFormModal } from '../components/ProductFormModal';
+import { ROW_STYLE, rowDoubleClick } from '../utils/rowDoubleClick';
 
 const PAGE_SIZE = 20;
 
@@ -188,7 +189,12 @@ export function ProductsPage() {
         </Table.Thead>
         <Table.Tbody>
           {rows.map((product) => (
-            <Table.Tr key={product.id} bg={selected.has(product.id) ? 'var(--mantine-color-blue-light)' : undefined}>
+            <Table.Tr
+              key={product.id}
+              bg={selected.has(product.id) ? 'var(--mantine-color-blue-light)' : undefined}
+              style={ROW_STYLE}
+              onDoubleClick={rowDoubleClick(() => setModal({ kind: 'edit', product }))}
+            >
               <Table.Td>
                 <Checkbox
                   aria-label={`Выбрать ${product.name}`}
